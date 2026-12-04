@@ -18,7 +18,20 @@ use std::sync::Arc;
 use std::time::Duration;
 use tauri::{Emitter, Manager};
 
+/// No Wayland a janela não escolhe a própria posição nem fica sempre por cima, e o overlay
+/// depende das duas coisas. Pelo XWayland as duas funcionam. Quem já definiu GDK_BACKEND decide.
+#[cfg(target_os = "linux")]
+fn prefer_xwayland() {
+    let env = |k| std::env::var_os(k).is_some_and(|v| !v.is_empty());
+    if env("WAYLAND_DISPLAY") && env("DISPLAY") && !env("GDK_BACKEND") {
+        std::env::set_var("GDK_BACKEND", "x11");
+    }
+}
+
 pub fn run() {
+    #[cfg(target_os = "linux")]
+    prefer_xwayland();
+
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
         .plugin(shortcuts::plugin())
