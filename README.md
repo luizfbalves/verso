@@ -2,13 +2,17 @@
 
 English | [Português](README.pt-BR.md)
 
-Free app for macOS and Windows that shows synced lyrics for the song playing on Spotify (or YouTube Music, on Windows), floating over any window.
+Free app for macOS, Windows and Linux that shows synced lyrics for the song playing on Spotify (or YouTube Music, on Windows and Linux), floating over any window.
 
 Website and downloads: https://luizfbalves.github.io/verso/en/ (Português: https://luizfbalves.github.io/verso/)
 
 ## Development
 
-Requires Node 22 and stable Rust.
+Requires Node 22 and stable Rust. On Linux, also the WebKitGTK and AppIndicator development packages (Debian/Ubuntu):
+
+```sh
+sudo apt install build-essential pkg-config libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev libssl-dev
+```
 
 ```sh
 npm ci
@@ -17,6 +21,12 @@ npm run tauri build   # builds the installers in src-tauri/target/release/bundle
 ```
 
 Releases are produced by the [release.yml](.github/workflows/release.yml) workflow when a `v*` tag is pushed.
+
+## Linux
+
+- Verso reads what is playing through MPRIS (D-Bus), which Spotify and browsers playing YouTube Music publish.
+- The menu lives in the system tray, which needs AppIndicator support. On GNOME that is the "AppIndicator and KStatusNotifierItem Support" extension (Ubuntu ships it enabled).
+- In Wayland sessions Verso runs through XWayland, because Wayland does not let a window choose its position or stay on top. The global shortcuts depend on X11 and may not work there (editing the position is also in the tray menu).
 
 ## Code signing policy
 

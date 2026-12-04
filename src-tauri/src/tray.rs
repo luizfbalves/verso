@@ -97,8 +97,17 @@ pub fn build(app: &AppHandle) -> tauri::Result<()> {
     let refs: Vec<&dyn IsMenuItem<Wry>> = items.iter().map(|b| b.as_ref()).collect();
     let menu = Menu::with_items(app, &refs)?;
 
+    // O ícone "template" é preto e some nos painéis escuros do Linux (o do GNOME, por exemplo),
+    // que não invertem a cor como a barra de menus do macOS; lá vai o ícone colorido do app.
+    let disc = || Image::new_owned(disc_rgba(ICON_PX), ICON_PX, ICON_PX);
+    let icon = if cfg!(target_os = "linux") {
+        app.default_window_icon().map_or_else(disc, |i| i.clone().to_owned())
+    } else {
+        disc()
+    };
+
     TrayIconBuilder::with_id("main")
-        .icon(Image::new_owned(disc_rgba(ICON_PX), ICON_PX, ICON_PX))
+        .icon(icon)
         .icon_as_template(true)
         .tooltip("Verso")
         .menu(&menu)

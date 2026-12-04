@@ -17,9 +17,17 @@ fn rect(m: &Monitor) -> Rect {
 
 pub fn setup(app: &AppHandle) -> tauri::Result<()> {
     let Some(win) = window(app) else { return Ok(()) };
-    win.set_ignore_cursor_events(true)?;
+    // No Linux o tao só consegue ignorar o cursor numa janela já exibida (antes disso ela não
+    // tem GdkWindow e ele entra em pânico); nas outras plataformas a ordem continua a mesma.
+    let linux = cfg!(target_os = "linux");
+    if !linux {
+        win.set_ignore_cursor_events(true)?;
+    }
     geometry_inner(app, &win, true)?;
     win.show()?;
+    if linux {
+        win.set_ignore_cursor_events(true)?;
+    }
     Ok(())
 }
 
