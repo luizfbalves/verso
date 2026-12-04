@@ -2,6 +2,7 @@ export type FontId = "system" | "rounded" | "serif" | "mono" | "handwritten";
 export type Mode = "original" | "translated" | "both";
 export type TargetLang = "PT-BR" | "EN-US" | "ES";
 export type TranslateStatus = "ok" | "quota_exceeded";
+export type UiLang = "pt-BR" | "en" | "es";
 
 export interface Appearance {
   font: FontId;
@@ -24,6 +25,7 @@ export interface Snapshot {
 }
 
 export interface OverlayInit {
+  ui_lang: UiLang;
   appearance: Appearance;
   mode: Mode;
   snapshot: Snapshot;
@@ -31,6 +33,7 @@ export interface OverlayInit {
 }
 
 export interface SettingsView {
+  ui_lang: UiLang;
   appearance: Appearance;
   translation: TranslationCfg;
   translation_enabled: boolean;

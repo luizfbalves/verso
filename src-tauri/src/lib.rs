@@ -1,6 +1,7 @@
 pub mod commands;
 pub mod config;
 pub mod geometry;
+pub mod i18n;
 pub mod icon;
 pub mod links;
 pub mod lyrics;
@@ -38,7 +39,12 @@ pub fn run() {
             let config_path = app.path().app_config_dir()?.join("config.json");
             let cache_dir = app.path().app_cache_dir()?.join("translations");
             config::migrate_legacy(&config_path);
-            let mut cfg = config::load(&config_path);
+            let ui_lang = i18n::UiLang::system();
+            let mut cfg = if config_path.exists() {
+                config::load(&config_path)
+            } else {
+                config::Config::fresh(ui_lang.target_lang())
+            };
             if !translate::ENABLED {
                 cfg.translation.mode = config::Mode::Original;
             }
@@ -59,7 +65,7 @@ pub fn run() {
 
             let (tx, rx) = tokio::sync::mpsc::unbounded_channel();
             let engine = sync::Engine::new(cfg.offsets.clone());
-            app.manage(state::AppState::new(cfg, config_path, translation.clone(), tx));
+            app.manage(state::AppState::new(cfg, config_path, translation.clone(), tx, ui_lang));
 
             tray::build(&handle)?;
             overlay::setup(&handle)?;

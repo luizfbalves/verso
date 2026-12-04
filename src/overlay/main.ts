@@ -2,6 +2,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { FONT_STACKS, hexToRgba } from "../shared/fonts";
+import { localize, setLang, t } from "../shared/i18n";
 import type { Appearance, Mode, OverlayInit } from "../shared/types";
 import "./style.css";
 
@@ -10,8 +11,6 @@ const viewport = document.getElementById("viewport")!;
 const track = document.getElementById("track")!;
 const toast = document.getElementById("toast")!;
 
-// Texto de exemplo do modo de edição (inventado).
-const SAMPLE = ["Letra de exemplo", "Arraste para posicionar", "Cmd/Ctrl+Shift+L para concluir"];
 const MODE_CLASS: Record<Mode, string> = { original: "m-orig", translated: "m-tr", both: "m-both" };
 
 let lines: string[] = [];
@@ -28,7 +27,8 @@ function applyMode() {
 }
 
 function render() {
-  const src = lines.length ? lines : editing ? SAMPLE : [];
+  // Texto de exemplo do modo de edição (inventado).
+  const src = lines.length ? lines : editing ? [t("sample1"), t("sample2"), t("sample3")] : [];
   const nodes = src.map((text, i) => {
     const ln = document.createElement("div");
     ln.className = "ln";
@@ -132,7 +132,7 @@ async function main() {
   });
   await listen<{ offset_ms: number }>("offset-changed", (e) => {
     const v = e.payload.offset_ms;
-    showToast(`offset ${v > 0 ? "+" : ""}${v} ms`);
+    showToast(`${t("offset")} ${v > 0 ? "+" : ""}${v} ms`);
   });
   await listen<{ on: boolean }>("edit-mode", (e) => {
     editing = e.payload.on;
@@ -142,6 +142,8 @@ async function main() {
   });
 
   const init = await invoke<OverlayInit>("get_overlay_init");
+  setLang(init.ui_lang);
+  localize();
   applyAppearance(init.appearance);
   mode = init.mode;
   lines = init.snapshot.lines;

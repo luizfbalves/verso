@@ -22,6 +22,7 @@ reqwest = { version = "0.12", default-features = false, features = ["json", "rus
 async-trait = "0.1"
 hmac = "0.12"
 sha2 = "0.10"
+sys-locale = "0.3"
 
 [target.'cfg(windows)'.dependencies]
 windows = { version = "0.58", features = ["Media_Control", "Foundation", "Foundation_Collections"] }

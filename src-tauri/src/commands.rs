@@ -1,4 +1,5 @@
 use crate::config::{Appearance, Mode, TranslationCfg};
+use crate::i18n::UiLang;
 use crate::links::{self, Link};
 use crate::state::{AppState, Snapshot};
 use crate::sync::runtime::SyncCmd;
@@ -11,6 +12,7 @@ use tauri::{AppHandle, Emitter, Manager, State};
 
 #[derive(Serialize)]
 pub struct OverlayInit {
+    ui_lang: UiLang,
     appearance: Appearance,
     mode: Mode,
     snapshot: Snapshot,
@@ -19,6 +21,7 @@ pub struct OverlayInit {
 
 #[derive(Serialize)]
 pub struct SettingsView {
+    ui_lang: UiLang,
     appearance: Appearance,
     translation: TranslationCfg,
     translation_enabled: bool,
@@ -29,6 +32,7 @@ pub struct SettingsView {
 pub fn get_overlay_init(state: State<'_, AppState>) -> OverlayInit {
     let cfg = state.config();
     OverlayInit {
+        ui_lang: state.ui_lang,
         appearance: cfg.appearance,
         mode: cfg.translation.mode,
         snapshot: state.snapshot.lock().unwrap().clone(),
@@ -45,6 +49,7 @@ pub fn finish_edit(app: AppHandle, keep: bool) {
 pub fn get_settings(state: State<'_, AppState>) -> SettingsView {
     let cfg = state.config();
     SettingsView {
+        ui_lang: state.ui_lang,
         appearance: cfg.appearance,
         translation: cfg.translation,
         translation_enabled: translate::ENABLED,

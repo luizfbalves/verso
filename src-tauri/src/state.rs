@@ -1,4 +1,5 @@
 use crate::config::{self, Config};
+use crate::i18n::UiLang;
 use crate::sync::runtime::{OverlayEvent, SyncCmd};
 use crate::translate::service::TranslationService;
 use crate::tray::TrayHandles;
@@ -51,10 +52,17 @@ pub struct AppState {
     /// Posição da janela quando o modo de edição foi ligado, para "reverter".
     pub edit_origin: Mutex<Option<(i32, i32)>>,
     pub tray: Mutex<Option<TrayHandles>>,
+    pub ui_lang: UiLang,
 }
 
 impl AppState {
-    pub fn new(cfg: Config, config_path: PathBuf, translation: Arc<TranslationService>, cmds: UnboundedSender<SyncCmd>) -> Self {
+    pub fn new(
+        cfg: Config,
+        config_path: PathBuf,
+        translation: Arc<TranslationService>,
+        cmds: UnboundedSender<SyncCmd>,
+        ui_lang: UiLang,
+    ) -> Self {
         Self {
             config: Mutex::new(cfg),
             config_path,
@@ -64,6 +72,7 @@ impl AppState {
             edit_mode: AtomicBool::new(false),
             edit_origin: Mutex::new(None),
             tray: Mutex::new(None),
+            ui_lang,
         }
     }
 

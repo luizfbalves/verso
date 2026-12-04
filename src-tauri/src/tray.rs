@@ -1,4 +1,5 @@
 use crate::config::{Mode, TranslationCfg};
+use crate::i18n::Strings;
 use crate::icon::{disc_rgba, ICON_PX};
 use crate::links::{self, Link};
 use crate::state::AppState;
@@ -10,7 +11,6 @@ use tauri::tray::TrayIconBuilder;
 use tauri::{AppHandle, Manager, Wry};
 
 const BMC_PNG: &[u8] = include_bytes!("../icons/bmc-menu.png");
-const NOTHING_PLAYING: &str = "Nada tocando";
 
 pub struct TrayHandles {
     pub title: MenuItem<Wry>,
@@ -26,28 +26,32 @@ enum Entry {
     Icon { id: &'static str, label: &'static str, png: &'static [u8] },
 }
 
-fn entries() -> Vec<Entry> {
+fn entries(s: &Strings) -> Vec<Entry> {
     use Entry::*;
     let mut v = vec![
         TrackTitle,
         Separator,
-        Action { id: "toggle-visible", label: "Mostrar/ocultar letra", accel: None },
-        Action { id: "edit", label: "Editar posição", accel: None },
-        Action { id: "reset-offset", label: "Resetar offset desta faixa", accel: None },
+        Action { id: "toggle-visible", label: s.toggle_visible, accel: None },
+        Action { id: "edit", label: s.edit_position, accel: None },
+        Action { id: "reset-offset", label: s.reset_offset, accel: None },
         Separator,
-        Header("Tradução"),
-        ModeCheck(Mode::Original, "Só original"),
-        ModeCheck(Mode::Translated, "Só tradução"),
-        ModeCheck(Mode::Both, "Original + tradução"),
+        Header(s.translation),
+        ModeCheck(Mode::Original, s.only_original),
+        ModeCheck(Mode::Translated, s.only_translation),
+        ModeCheck(Mode::Both, s.original_and_translation),
         Separator,
-        Action { id: "prefs", label: "Preferências…", accel: Some("CmdOrCtrl+,") },
+        Action { id: "prefs", label: s.preferences_menu, accel: Some("CmdOrCtrl+,") },
         Separator,
         Icon { id: "support", label: "Buy me a coffee", png: BMC_PNG },
         Separator,
-        Action { id: "quit", label: "Sair", accel: None },
+        Action { id: "quit", label: s.quit, accel: None },
     ];
     if !crate::translate::ENABLED {
-        v.retain(|e| !matches!(e, Header("Tradução") | ModeCheck(..)));
+        v.retain(|e| match e {
+            Header(h) => *h != s.translation,
+            ModeCheck(..) => false,
+            _ => true,
+        });
         v.dedup_by(|a, b| matches!((a, b), (Separator, Separator)));
     }
     v
@@ -68,14 +72,15 @@ fn mode_from_id(id: &str) -> Option<Mode> {
 pub fn build(app: &AppHandle) -> tauri::Result<()> {
     let st = app.state::<AppState>();
     let current = st.config().translation.mode;
+    let s = st.ui_lang.strings();
     let mut items: Vec<Box<dyn IsMenuItem<Wry>>> = Vec::new();
     let mut title = None;
     let mut modes = Vec::new();
 
-    for e in entries() {
+    for e in entries(s) {
         match e {
             Entry::TrackTitle => {
-                let it = MenuItem::with_id(app, "track", NOTHING_PLAYING, false, None::<&str>)?;
+                let it = MenuItem::with_id(app, "track", s.nothing_playing, false, None::<&str>)?;
                 title = Some(it.clone());
                 items.push(Box::new(it));
             }
@@ -143,7 +148,7 @@ pub fn set_track_title(app: &AppHandle, title: Option<String>) {
     // mesmo lock — causando deadlock se o guard ainda estiver seguro.
     let title_item = st.tray.lock().unwrap().as_ref().map(|h| h.title.clone());
     if let Some(item) = title_item {
-        if let Err(e) = item.set_text(title.as_deref().unwrap_or(NOTHING_PLAYING)) {
+        if let Err(e) = item.set_text(title.as_deref().unwrap_or(st.ui_lang.strings().nothing_playing)) {
             eprintln!("atualizar título da bandeja: {e}");
         }
     }

@@ -6,6 +6,8 @@ App gratuito para macOS e Windows que mostra a letra sincronizada da música que
 
 Site e downloads: https://luizfbalves.github.io/verso/ (English: https://luizfbalves.github.io/verso/en/)
 
+A interface segue o idioma do sistema: português, espanhol ou inglês (os demais idiomas caem no inglês).
+
 ## Desenvolvimento
 
 Requer Node 22 e Rust estável.

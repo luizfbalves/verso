@@ -6,6 +6,8 @@ Free app for macOS and Windows that shows synced lyrics for the song playing on 
 
 Website and downloads: https://luizfbalves.github.io/verso/en/ (Português: https://luizfbalves.github.io/verso/)
 
+The interface follows the system language: English, Spanish or Portuguese (other languages fall back to English).
+
 ## Development
 
 Requires Node 22 and stable Rust.
