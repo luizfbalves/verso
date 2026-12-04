@@ -2,13 +2,17 @@
 
 [English](README.md) | Português
 
-App gratuito para macOS e Windows que mostra a letra sincronizada da música que toca no Spotify (ou no YouTube Music, no Windows), flutuando sobre qualquer janela.
+App gratuito para macOS, Windows e Linux que mostra a letra sincronizada da música que toca no Spotify (ou no YouTube Music, no Windows e no Linux), flutuando sobre qualquer janela.
 
 Site e downloads: https://luizfbalves.github.io/verso/ (English: https://luizfbalves.github.io/verso/en/)
 
 ## Desenvolvimento
 
-Requer Node 22 e Rust estável.
+Requer Node 22 e Rust estável. No Linux, também os pacotes de desenvolvimento do WebKitGTK e do AppIndicator (Debian/Ubuntu):
+
+```sh
+sudo apt install build-essential pkg-config libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev libssl-dev
+```
 
 ```sh
 npm ci
@@ -17,6 +21,12 @@ npm run tauri build   # gera os instaladores em src-tauri/target/release/bundle
 ```
 
 Releases saem pelo workflow [release.yml](.github/workflows/release.yml) ao publicar uma tag `v*`.
+
+## Linux
+
+- O Verso lê o que está tocando pelo MPRIS (D-Bus), que o Spotify e os navegadores com o YouTube Music publicam.
+- O menu fica na bandeja do sistema, que precisa de suporte a AppIndicator. No GNOME é a extensão "AppIndicator and KStatusNotifierItem Support" (o Ubuntu já vem com ela ligada).
+- Em sessões Wayland o Verso roda pelo XWayland, porque o Wayland não deixa a janela escolher a própria posição nem ficar sempre por cima. Os atalhos globais dependem do X11 e podem não funcionar ali (editar a posição também está no menu da bandeja).
 
 ## Política de assinatura de código
 
