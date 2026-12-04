@@ -3,70 +3,70 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Preferências</title>
+    <title data-i18n="prefsTitle">Preferências</title>
   </head>
   <body>
     <main>
       <section>
-        <h2>Aparência</h2>
+        <h2 data-i18n="appearance">Aparência</h2>
         <div class="field">
-          <span class="lbl">Fonte</span>
+          <span class="lbl" data-i18n="font">Fonte</span>
           <div class="fonts" id="fonts"></div>
         </div>
         <div class="field">
-          <span class="lbl">Tamanho</span>
+          <span class="lbl" data-i18n="size">Tamanho</span>
           <div class="seg" id="sizes">
-            <button data-size="0.8">Pequeno</button>
-            <button data-size="1">Médio</button>
-            <button data-size="1.25">Grande</button>
-            <button data-size="1.5">Enorme</button>
+            <button data-size="0.8" data-i18n="sizeSmall">Pequeno</button>
+            <button data-size="1" data-i18n="sizeMedium">Médio</button>
+            <button data-size="1.25" data-i18n="sizeLarge">Grande</button>
+            <button data-size="1.5" data-i18n="sizeHuge">Enorme</button>
           </div>
         </div>
         <div class="field">
-          <span class="lbl">Cor do texto</span>
+          <span class="lbl" data-i18n="textColor">Cor do texto</span>
           <div class="sw" id="txt-sw">
-            <button data-c="#ffffff" title="Branco"></button>
-            <button data-c="#ffe066" title="Amarelo"></button>
-            <button data-c="#8ce99a" title="Verde"></button>
-            <button data-c="#74c0fc" title="Azul"></button>
-            <button data-c="#343a40" title="Grafite"></button>
-            <input type="color" id="txt-pick" title="Outra cor" />
+            <button data-c="#ffffff" title="Branco" data-i18n-title="white"></button>
+            <button data-c="#ffe066" title="Amarelo" data-i18n-title="yellow"></button>
+            <button data-c="#8ce99a" title="Verde" data-i18n-title="green"></button>
+            <button data-c="#74c0fc" title="Azul" data-i18n-title="blue"></button>
+            <button data-c="#343a40" title="Grafite" data-i18n-title="graphite"></button>
+            <input type="color" id="txt-pick" title="Outra cor" data-i18n-title="otherColor" />
           </div>
         </div>
         <div class="field">
-          <span class="lbl">Fundo</span>
+          <span class="lbl" data-i18n="background">Fundo</span>
           <div class="sw" id="bg-sw">
-            <button data-c="" class="none" title="Sem fundo">∅</button>
-            <button data-c="#000000" title="Preto"></button>
-            <button data-c="#0b1d3a" title="Azul-noite"></button>
-            <button data-c="#ffffff" title="Branco"></button>
-            <input type="color" id="bg-pick" title="Outra cor" />
+            <button data-c="" class="none" title="Sem fundo" data-i18n-title="noBackground">∅</button>
+            <button data-c="#000000" title="Preto" data-i18n-title="black"></button>
+            <button data-c="#0b1d3a" title="Azul-noite" data-i18n-title="nightBlue"></button>
+            <button data-c="#ffffff" title="Branco" data-i18n-title="white"></button>
+            <input type="color" id="bg-pick" title="Outra cor" data-i18n-title="otherColor" />
           </div>
-          <label class="range">Opacidade <input type="range" id="bg-op" min="10" max="100" step="5" /> <output id="bg-opv"></output></label>
+          <label class="range"><span data-i18n="opacity">Opacidade</span> <input type="range" id="bg-op" min="10" max="100" step="5" /> <output id="bg-opv"></output></label>
         </div>
       </section>
 
       <section id="translation" hidden>
-        <h2>Tradução</h2>
-        <label class="toggle"><input type="checkbox" id="tr-on" /> Traduzir a letra</label>
+        <h2 data-i18n="translation">Tradução</h2>
+        <label class="toggle"><input type="checkbox" id="tr-on" /> <span data-i18n="translateLyrics">Traduzir a letra</span></label>
         <div id="tr-opts">
           <div class="field">
-            <label class="lbl" for="lang">Traduzir para</label>
+            <label class="lbl" for="lang" data-i18n="translateTo">Traduzir para</label>
             <select id="lang">
-              <option value="PT-BR">Português (Brasil)</option>
-              <option value="EN-US">Inglês (EUA)</option>
-              <option value="ES">Espanhol</option>
+              <option value="PT-BR" data-i18n="langPtBr">Português (Brasil)</option>
+              <option value="EN-US" data-i18n="langEnUs">Inglês (EUA)</option>
+              <option value="ES" data-i18n="langEs">Espanhol</option>
             </select>
           </div>
           <div class="field">
-            <span class="lbl">Mostrar</span>
+            <span class="lbl" data-i18n="show">Mostrar</span>
             <div class="seg" id="modes">
-              <button data-mode="both">Original + tradução</button>
-              <button data-mode="translated">Só tradução</button>
+              <button data-mode="both" data-i18n="originalAndTranslation">Original + tradução</button>
+              <button data-mode="translated" data-i18n="onlyTranslation">Só tradução</button>
             </div>
           </div>
         </div>
-        <p class="note">
+        <p class="note" data-i18n="translationNote">
           Com a tradução ligada, as linhas da letra passam pelo servidor do Verso e são traduzidas pelo
           Microsoft Translator.
         </p>
@@ -75,7 +75,7 @@
     </main>
     <footer>
       <button class="bmc" id="bmc" title="Buy me a coffee"><img id="bmc-img" alt="Buy me a coffee" /></button>
-      <button class="btn" id="reset">Restaurar padrão</button>
+      <button class="btn" id="reset" data-i18n="resetDefaults">Restaurar padrão</button>
     </footer>
     <script type="module" src="./prefs/main.ts"></script>
   </body>

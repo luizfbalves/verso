@@ -3,6 +3,7 @@ import "@fontsource/lora/600.css";
 import "@fontsource/jetbrains-mono/600.css";
 import "@fontsource/caveat/600.css";
 import "@fontsource/yomogi/400.css";
+import type { MsgKey } from "./i18n";
 import type { FontId } from "./types";
 
 export const FONT_STACKS: Record<FontId, string> = {
@@ -13,12 +14,12 @@ export const FONT_STACKS: Record<FontId, string> = {
   handwritten: '"Caveat","Yomogi",cursive',
 };
 
-export const FONT_LABELS: Record<FontId, string> = {
-  system: "Sistema",
-  rounded: "Arredondada",
-  serif: "Serifada",
-  mono: "Mono",
-  handwritten: "Manuscrita",
+export const FONT_LABELS: Record<FontId, MsgKey> = {
+  system: "fontSystem",
+  rounded: "fontRounded",
+  serif: "fontSerif",
+  mono: "fontMono",
+  handwritten: "fontHandwritten",
 };
 
 export function hexToRgba(hex: string, opacity: number): string {

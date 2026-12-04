@@ -2,6 +2,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import bmcButton from "../assets/bmc/bmc-button.svg";
 import { FONT_LABELS, FONT_STACKS } from "../shared/fonts";
+import { localize, setLang, t } from "../shared/i18n";
 import {
   DEFAULT_APPEARANCE,
   type Appearance,
@@ -43,7 +44,7 @@ function buildFonts() {
       aa.textContent = "Aa";
       aa.style.fontFamily = FONT_STACKS[id];
       const label = document.createElement("small");
-      label.textContent = FONT_LABELS[id];
+      label.textContent = t(FONT_LABELS[id]);
       b.append(aa, label);
       b.onclick = () => setAppearance({ font: id });
       return b;
@@ -102,17 +103,12 @@ function renderStatus(status: TranslateStatus) {
   if (status !== "quota_exceeded") return;
   const coffee = document.createElement("a");
   coffee.href = "#";
-  coffee.textContent = "me pagando um cafezinho";
+  coffee.textContent = t("quotaSupportLink");
   coffee.onclick = (e) => {
     e.preventDefault();
     openSupport();
   };
-  warn.append(
-    "A cota grátis de tradução deste mês acabou. Mostrando só a letra original até o mês virar. " +
-      "Quer mais traduções? Considere apoiar o projeto ",
-    coffee,
-    ".",
-  );
+  warn.append(t("quotaExceeded"), coffee, ".");
 }
 
 function wire() {
@@ -143,7 +139,6 @@ function wire() {
 }
 
 async function main() {
-  buildFonts();
   wire();
   await listen<{ mode: Mode; target_lang: TargetLang }>("mode-changed", (e) => {
     translation = { mode: e.payload.mode, target_lang: e.payload.target_lang };
@@ -152,6 +147,9 @@ async function main() {
   await listen<TranslateStatus>("translate-status", (e) => renderStatus(e.payload));
 
   const s = await invoke<SettingsView>("get_settings");
+  setLang(s.ui_lang);
+  localize();
+  buildFonts();
   appearance = s.appearance;
   translation = s.translation;
   $("translation").hidden = !s.translation_enabled;

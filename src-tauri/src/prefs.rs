@@ -1,3 +1,4 @@
+use crate::state::AppState;
 use tauri::{AppHandle, Manager, WebviewUrl, WebviewWindowBuilder};
 
 pub const LABEL: &str = "prefs";
@@ -9,7 +10,7 @@ pub fn open(app: &AppHandle) {
         return;
     }
     let built = WebviewWindowBuilder::new(app, LABEL, WebviewUrl::App("prefs.html".into()))
-        .title("Preferências")
+        .title(app.state::<AppState>().ui_lang.strings().preferences_title)
         .inner_size(560.0, 440.0)
         .resizable(false)
         .build();

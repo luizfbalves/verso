@@ -145,6 +145,12 @@ pub struct Config {
 }
 
 impl Config {
+    /// Config de uma instalação nova: só o idioma-alvo da tradução difere do padrão, para seguir
+    /// o idioma do sistema em vez de começar sempre em português.
+    pub fn fresh(target_lang: TargetLang) -> Self {
+        Self { translation: TranslationCfg { target_lang, ..Default::default() }, ..Default::default() }
+    }
+
     pub fn normalized(mut self) -> Self {
         self.appearance = self.appearance.normalized();
         self
@@ -245,6 +251,14 @@ mod tests {
     }
 
     #[test]
+    fn fresh_config_uses_given_target_lang() {
+        let c = Config::fresh(TargetLang::Es);
+        assert_eq!(c.translation.target_lang, TargetLang::Es);
+        assert_eq!(c.translation.mode, Mode::Original, "tradução continua opt-in");
+        assert_eq!(Config { translation: TranslationCfg::default(), ..c }, Config::default());
+    }
+
+    #[test]
     fn corrupt_file_gives_defaults() {
         let d = tmp();
         let p = d.path().join("config.json");
@@ -310,7 +324,7 @@ mod tests {
     fn serialized_names_match_spec() {
         let v = serde_json::to_value(Config::default()).unwrap();
         assert_eq!(v["appearance"]["font"], "system");
-        assert_eq!(v["translation"]["mode"], "both");
+        assert_eq!(v["translation"]["mode"], "original");
         assert_eq!(v["translation"]["target_lang"], "PT-BR");
         assert!(v["appearance"]["bg_color"].is_null());
         assert_eq!(TargetLang::EnUs.code(), "EN-US");
