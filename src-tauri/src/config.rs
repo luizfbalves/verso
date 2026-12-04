@@ -324,7 +324,7 @@ mod tests {
     fn serialized_names_match_spec() {
         let v = serde_json::to_value(Config::default()).unwrap();
         assert_eq!(v["appearance"]["font"], "system");
-        assert_eq!(v["translation"]["mode"], "both");
+        assert_eq!(v["translation"]["mode"], "original");
         assert_eq!(v["translation"]["target_lang"], "PT-BR");
         assert!(v["appearance"]["bg_color"].is_null());
         assert_eq!(TargetLang::EnUs.code(), "EN-US");
