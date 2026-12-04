@@ -10,7 +10,7 @@ permissions:
   actions: read
 
 jobs:
-  # Cria a release antes dos builds: os jobs de macOS e Windows rodam em paralelo e
+  # Cria a release antes dos builds: os jobs de macOS, Windows e Linux rodam em paralelo e
   # só anexam arquivos a ela, sem disputar quem cria.
   release:
     runs-on: ubuntu-latest
@@ -56,6 +56,33 @@ jobs:
         with:
           tagName: ${{ github.ref_name }}
           args: ${{ matrix.args }}
+
+  # Ubuntu 22.04 em vez de latest: o .deb e o AppImage herdam a glibc do runner, e a mais antiga
+  # roda em mais distribuições.
+  linux:
+    needs: release
+    runs-on: ubuntu-22.04
+    env:
+      VERSO_SIGNING_KEY: ${{ secrets.VERSO_SIGNING_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev libssl-dev patchelf
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri -> target
+      - run: npm ci
+      - uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tagName: ${{ github.ref_name }}
 
   windows:
     needs: release
