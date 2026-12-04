@@ -5,6 +5,9 @@ pub mod macos;
 #[cfg(windows)]
 pub mod windows;
 
+#[cfg(target_os = "linux")]
+pub mod linux;
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct NowPlaying {
     pub title: String,
@@ -83,6 +86,7 @@ pub fn smtc_source(app_id: &str) -> Option<SmtcSource> {
 }
 
 /// Escolhe a sessão a sincronizar: a que está tocando ganha, e no empate o Spotify ganha.
+/// Vale também para os players MPRIS do Linux.
 /// De navegador só vale faixa com artista e duração: sem duração não dá para achar a letra nem
 /// sincronizar. O álbum não é exigido porque o YouTube Music o deixa vazio em vídeos e em muitas
 /// faixas; a busca do LRCLIB casa pela duração, então um vídeo comum só fica sem letra.
@@ -106,7 +110,12 @@ pub fn system_player() -> std::sync::Arc<dyn Player> {
     std::sync::Arc::new(windows::WinSmtcPlayer)
 }
 
-#[cfg(not(any(target_os = "macos", windows)))]
+#[cfg(target_os = "linux")]
+pub fn system_player() -> std::sync::Arc<dyn Player> {
+    std::sync::Arc::new(linux::MprisPlayer::default())
+}
+
+#[cfg(not(any(target_os = "macos", windows, target_os = "linux")))]
 compile_error!("plataforma não suportada");
 
 #[cfg(test)]

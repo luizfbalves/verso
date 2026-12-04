@@ -26,6 +26,9 @@ sha2 = "0.10"
 [target.'cfg(windows)'.dependencies]
 windows = { version = "0.58", features = ["Media_Control", "Foundation", "Foundation_Collections"] }
 
+[target.'cfg(target_os = "linux")'.dependencies]
+zbus = "5"
+
 [dev-dependencies]
 wiremock = "0.6"
 tempfile = "3"
